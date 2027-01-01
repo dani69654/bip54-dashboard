@@ -31,7 +31,7 @@ const jsonLd = {
 
 export default function FaqPage() {
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
+    <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -43,30 +43,36 @@ export default function FaqPage() {
         lead="Short, sourced answers about the Bitcoin Consensus Cleanup soft fork: what it changes, who is affected, and where activation stands."
       />
 
-      <div className="grid max-w-3xl gap-3">
+      <div className="max-w-[50rem] border-b border-border">
         {FAQ.map((item) => (
           <details
             key={item.q}
-            className="surface group p-5 open:border-accent/30 sm:p-6"
+            className="group border-t border-border py-6"
             open
           >
-            <summary className="cursor-pointer list-none font-display text-lg font-semibold marker:hidden">
-              <h2 className="inline">{item.q}</h2>
+            <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 font-display text-xl font-bold hover:text-accent-text">
+              <h2>{item.q}</h2>
+              <span
+                aria-hidden
+                className="shrink-0 text-fg-subtle transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
             </summary>
             {item.a.map((p) => (
-              <p key={p.slice(0, 40)} className="mt-3 leading-relaxed text-fg-muted">
+              <p key={p.slice(0, 40)} className="mt-4 max-w-[68ch] text-lg leading-[1.7] text-fg-muted">
                 {p}
               </p>
             ))}
             {item.links ? (
-              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
                 {item.links.map((link) => (
                   <Link
                     key={link.href + link.label}
                     href={link.href}
-                    className="text-accent-text hover:underline"
+                    className="link"
                   >
-                    {link.label} →
+                    {link.label}
                   </Link>
                 ))}
               </p>

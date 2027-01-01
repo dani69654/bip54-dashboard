@@ -14,35 +14,31 @@ export function Nav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="group flex shrink-0 items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft font-display text-sm font-semibold text-accent-text transition-transform group-hover:scale-105">
-            54
-          </span>
-          <div className="hidden leading-tight sm:block">
-            <div className="font-display text-sm font-semibold tracking-wide text-fg">
-              BIP54
-            </div>
-            <div className="text-xs text-fg-subtle">Consensus Cleanup</div>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-border bg-bg/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link
+          href="/"
+          className="shrink-0 font-display text-xl font-extrabold"
+          aria-label="BIP54 home"
+        >
+          BIP<span className="text-accent">54</span>
         </Link>
-
-        <nav className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-bg-elevated/70 p-1">
+        <nav
+          aria-label="Main"
+          className="no-scrollbar flex min-w-0 items-center overflow-x-auto sm:gap-2"
+        >
           {links.map((link) => {
             const active =
               link.href === "/"
                 ? pathname === "/"
                 : pathname.startsWith(link.href);
-
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] sm:px-4 sm:text-sm transition-colors ${
-                  active
-                    ? "bg-accent-soft text-accent-text"
-                    : "text-fg-muted hover:text-fg"
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors sm:px-3.5 ${
+                  active ? "text-accent-text" : "text-fg-muted hover:text-fg"
                 }`}
               >
                 {link.label}

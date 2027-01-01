@@ -10,7 +10,10 @@ export type PoolStats = {
 
 export type PoolReadiness = {
   asOf: string;
+  /** Latest day. Noisy: the current day may still be filling up. */
   recentSharePct: number;
+  /** Trailing 7-day average, used for the headline. */
+  weekSharePct: number;
   recentShareNote: string;
   sourceLabel: string;
   sourceHref: string;
@@ -33,6 +36,7 @@ const POOL_NOTES: Record<string, string> = Object.fromEntries(
 export const POOL_READINESS_FALLBACK: PoolReadiness = {
   asOf: BIP54.poolReadiness.asOf,
   recentSharePct: BIP54.poolReadiness.recentSharePct,
+  weekSharePct: BIP54.poolReadiness.weekSharePct,
   recentShareNote: BIP54.poolReadiness.recentShareNote,
   sourceLabel: BIP54.poolReadiness.sourceLabel,
   sourceHref: BIP54.poolReadiness.sourceHref,
@@ -155,6 +159,7 @@ export function buildPoolReadiness(
   return {
     asOf,
     recentSharePct,
+    weekSharePct: Math.round(trailingAvg * 100),
     recentShareNote: `On ${asOf}, ${formatPct(latest.share)}% of mainnet coinbases set nLockTime = height − 1 (BIP54-compatible); the trailing 7-day average was ${formatPct(trailingAvg)}%. This is not version-bit signaling.`,
     sourceLabel: BIP54.poolReadiness.sourceLabel,
     sourceHref: BIP54.poolReadiness.sourceHref,

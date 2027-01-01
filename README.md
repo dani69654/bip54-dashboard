@@ -4,14 +4,25 @@ Educational Next.js web app for [BIP54: Consensus Cleanup](https://github.com/bi
 
 ## Features
 
-- **Dashboard** — proposal overview, signaling/readiness status, timeline, fix summaries, and links to official resources
-- **Simulator** — interactive labs for timewarp, poison blocks, Merkle ambiguity, and duplicate coinbases, with a BIP54 on/off toggle
+- **Dashboard** — live 3D view of the latest mainnet blocks, the four attacks, miner readiness, fix summaries and timeline
+- **Simulator** — the four attacks as step-by-step 3D scenes, today's rules next to BIP54, with a slider for attack strength
+- **Topic pages** — one article per weakness, each with its own 3D scene
+
+### How the 3D scenes work
+
+Each attack is a pure function of time, rule set and slider value:
+
+- `src/lib/attacks/*` — the model: steps, text, metrics. No three.js here
+- `src/components/three/scenes/*` — poses the scene for a given time and rule set
+- `src/components/three/viewer.ts` — camera, lighting, bloom, side-by-side panels
+- `src/components/AttackTheater.tsx` — the React UI around them
 
 ## Stack
 
 - Next.js (App Router)
 - TypeScript
 - Tailwind CSS v4
+- three.js
 
 ## Run locally
 

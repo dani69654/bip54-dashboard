@@ -47,58 +47,38 @@ export default function SimulatorPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mx-auto max-w-6xl px-6 pt-10 sm:pt-14">
-        <section className="animate-fade-up mb-8 max-w-3xl">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent-text">
-            Interactive learning
-          </p>
-          <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-            BIP54 problem simulator
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-fg-muted">
-            Each scenario starts with a short guided lesson, then a playground.
-            Follow the steps, move the knobs, and toggle BIP54 to see the
-            difference.
-          </p>
-        </section>
+      <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
+        <h1 className="font-display text-4xl font-extrabold leading-[1.06] sm:text-6xl">
+          BIP54 problem simulator
+        </h1>
+        <p className="mb-10 mt-5 max-w-[62ch] text-lg text-fg-muted">
+          Pick an attack and play it one step at a time. Move the slider to
+          change its strength, and compare today&apos;s rules with BIP54.
+        </p>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-6xl px-6 py-14 text-fg-muted">
-            Loading simulator…
-          </div>
-        }
-      >
+      <Suspense fallback={<div className="h-[80svh] bg-stage" />}>
         <SimulatorClient />
       </Suspense>
 
       {/* Server-rendered so the scenario content is in the initial HTML. */}
-      <section className="mx-auto max-w-6xl px-6 pb-14">
-        <h2 className="font-display text-xl font-semibold">
+      <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8">
+        <h2 className="font-display text-3xl font-bold sm:text-4xl">
           What each scenario shows
         </h2>
-        <p className="mt-1 mb-5 text-sm text-fg-muted">
-          The four consensus weaknesses BIP54 closes, and what the labs above
-          demonstrate.
-        </p>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grid gap-x-16 md:grid-cols-2">
           {BIP54.fixes.map((fix) => (
-            <article key={fix.id} className="surface p-5 sm:p-6">
-              <h3 className="font-display text-lg font-semibold">{fix.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                {fix.summary}
+            <article key={fix.id} className="border-t border-border py-8">
+              <h3 className="font-display text-xl font-bold">{fix.name}</h3>
+              <p className="mt-3 text-fg-muted">{fix.summary}</p>
+              <p className="mt-3 text-fg-muted">
+                <span className="font-semibold text-danger">Risk: </span>
+                {fix.impact}
               </p>
-              <dl className="mt-3 grid gap-1.5 text-sm">
-                <div>
-                  <dt className="inline font-medium text-danger">Risk: </dt>
-                  <dd className="inline text-fg-muted">{fix.impact}</dd>
-                </div>
-                <div>
-                  <dt className="inline font-medium text-success">BIP54: </dt>
-                  <dd className="inline text-fg-muted">{fix.fix}</dd>
-                </div>
-              </dl>
+              <p className="mt-3 text-fg-muted">
+                <span className="font-semibold text-success">BIP54: </span>
+                {fix.fix}
+              </p>
             </article>
           ))}
         </div>

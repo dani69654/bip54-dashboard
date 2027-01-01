@@ -23,6 +23,7 @@ export const BIP54 = {
   poolReadiness: {
     asOf: "2026-11-16",
     recentSharePct: 42,
+    weekSharePct: 39,
     recentShareNote:
       "On 2026-11-16, 41.7% of mainnet coinbases set nLockTime = height − 1 (BIP54-compatible); the trailing 7-day average was 39.2%. This is not version-bit signaling.",
     sourceLabel: "mainnet.observer",
