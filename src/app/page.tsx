@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { AttackTheater } from "@/components/AttackTheater";
 import { BlockChainStrip } from "@/components/BlockChainStrip";
+import { ChainProvider } from "@/components/ChainProvider";
+import { HeroChain, HeroCount } from "@/components/HeroChain";
 import { LivePoolReadiness } from "@/components/LivePoolReadiness";
 import { BIP54 } from "@/lib/bip54";
 import { POOL_READINESS_FALLBACK } from "@/lib/pool-readiness";
@@ -59,135 +62,174 @@ const jsonLd = {
 
 export default function DashboardPage() {
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
+    <ChainProvider>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="animate-fade-up mb-12 max-w-3xl">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent-text">
-          Bitcoin soft fork proposal
-        </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
-          {BIP54.title}
-        </h1>
-        <p className="mt-4 text-lg leading-relaxed text-fg-muted">
-          {BIP54.tagline} Track readiness, understand each fix, and try
-          interactive simulations of the problems BIP54 closes.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href="/simulator"
-            className="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-[#1a140c] transition hover:brightness-110"
-          >
-            Open simulator
-          </Link>
-          <a
-            href="https://github.com/bitcoin/bips/blob/master/bip-0054.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border border-border-strong px-5 py-2.5 text-sm text-fg-muted transition hover:border-accent/40 hover:text-fg"
-          >
-            Read the BIP
-          </a>
+      <section className="relative overflow-hidden bg-stage lg:min-h-[calc(100svh-4rem)]">
+        <div className="absolute inset-x-0 bottom-0 h-[46svh] lg:inset-0 lg:h-full">
+          <HeroChain />
         </div>
-      </section>
-
-      <div className="mb-8 hairline" />
-
-      <BlockChainStrip />
-
-      <LivePoolReadiness initial={POOL_READINESS_FALLBACK} />
-
-      <section className="mb-10">
-        <div className="mb-5 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-xl font-semibold">
-              What BIP54 fixes
-            </h2>
-            <p className="mt-1 text-sm text-fg-muted">
-              Four related consensus weaknesses, one soft fork
+        <div className="pointer-events-none relative mx-auto flex max-w-7xl flex-col justify-center px-5 pb-[46svh] pt-14 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:py-20">
+          <div className="max-w-[38rem]">
+            <h1 className="text-balance font-display text-[2.9rem] font-extrabold leading-[0.98] sm:text-7xl">
+              BIP54 closes four old holes in Bitcoin
+            </h1>
+            <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-fg-muted sm:text-xl sm:leading-relaxed">
+              They have been in the consensus rules for years. The Consensus
+              Cleanup is a soft fork proposal that fixes them together. Watch
+              each attack happen in 3D, then watch it fail.
+            </p>
+            <div className="pointer-events-auto mt-9 flex flex-wrap gap-3">
+              <a href="#attacks" className="btn-primary">
+                Watch the attacks
+              </a>
+              <a
+                href="https://github.com/bitcoin/bips/blob/master/bip-0054.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-quiet"
+              >
+                Read the BIP
+              </a>
+            </div>
+            <p className="mt-10 max-w-md text-[15px] leading-relaxed text-success">
+              <HeroCount />
             </p>
           </div>
-          <Link
-            href="/simulator"
-            className="hidden text-sm text-accent-text transition hover:underline sm:inline"
-          >
-            Try each in the simulator →
-          </Link>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {BIP54.fixes.map((fix, index) => (
-            <article key={fix.id} className="surface p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-3">
-                <span className="font-mono text-xs text-fg-subtle">
-                  0{index + 1}
-                </span>
-                <h3 className="font-display text-lg font-semibold">
-                  {fix.name}
-                </h3>
-              </div>
-              <p className="text-sm leading-relaxed text-fg-muted">
-                {fix.summary}
-              </p>
-              <div className="mt-4 grid gap-3 text-sm">
-                <div className="rounded-lg bg-danger-soft px-3 py-2 text-danger">
-                  <span className="font-medium">Risk: </span>
-                  {fix.impact}
-                </div>
-                <div className="rounded-lg bg-success-soft px-3 py-2 text-success">
-                  <span className="font-medium">BIP54: </span>
-                  {fix.fix}
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                {TOPICS.filter((t) => t.fixId === fix.id).map((t) => (
-                  <Link
-                    key={t.slug}
-                    href={`/${t.slug}`}
-                    className="text-accent-text transition hover:underline"
-                  >
-                    Full explanation →
-                  </Link>
-                ))}
-                <Link
-                  href={`/simulator?scenario=${fix.id}`}
-                  className="text-fg-muted transition hover:text-fg hover:underline"
-                >
-                  Simulate this problem →
-                </Link>
-              </div>
-            </article>
-          ))}
         </div>
       </section>
 
-      <section className="mb-4">
-        <h2 className="font-display text-xl font-semibold">Official resources</h2>
-        <p className="mt-1 mb-5 text-sm text-fg-muted">
-          Specs, explainers, live stats, and implementation tracking
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {BIP54.resources.map((r) => (
-            <a
-              key={r.href}
-              href={r.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="surface group p-5 transition hover:border-accent/30"
-            >
-              <div className="font-medium text-fg group-hover:text-accent-text">
-                {r.title}
-              </div>
-              <p className="mt-1.5 text-sm text-fg-muted">{r.description}</p>
-              <span className="mt-3 inline-block font-mono text-xs text-fg-subtle">
-                External link ↗
-              </span>
-            </a>
-          ))}
+      <section id="attacks" className="pt-20 sm:pt-28">
+        <div className="mx-auto mb-10 max-w-7xl px-5 sm:px-8">
+          <h2 className="max-w-3xl text-balance font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">
+            Same attack, two sets of rules
+          </h2>
+          <p className="mt-4 max-w-[62ch] text-lg text-fg-muted">
+            Both sides run the same moment. One follows today&apos;s rules, the
+            other has BIP54 switched on.
+          </p>
         </div>
+        <AttackTheater />
       </section>
-    </div>
+
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <LivePoolReadiness initial={POOL_READINESS_FALLBACK} />
+        <BlockChainStrip />
+
+        <section className="pt-24 sm:pt-32">
+          <h2 className="font-display text-4xl font-extrabold sm:text-5xl">
+            The four fixes
+          </h2>
+          <div className="mt-10">
+            {BIP54.fixes.map((fix) => {
+              const topic = TOPICS.find((t) => t.fixId === fix.id);
+              return (
+                <article
+                  key={fix.id}
+                  className="grid gap-x-12 gap-y-5 border-t border-border py-9 lg:grid-cols-[1fr_1fr_1fr]"
+                >
+                  <div>
+                    <h3 className="font-display text-2xl font-bold">
+                      {fix.name}
+                    </h3>
+                    <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+                      {topic ? (
+                        <Link href={`/${topic.slug}`} className="link">
+                          Full explanation
+                        </Link>
+                      ) : null}
+                      <Link
+                        href={`/simulator?scenario=${fix.id}`}
+                        className="link"
+                      >
+                        Simulate it
+                      </Link>
+                    </p>
+                  </div>
+                  <div>
+                    <p className="mb-1 font-semibold text-danger">The risk</p>
+                    <p className="text-fg-muted">{fix.impact}</p>
+                  </div>
+                  <div>
+                    <p className="mb-1 font-semibold text-success">
+                      BIP54&apos;s rule
+                    </p>
+                    <p className="text-fg-muted">{fix.fix}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="pt-24 sm:pt-32">
+          <h2 className="font-display text-4xl font-extrabold sm:text-5xl">
+            How it got here
+          </h2>
+          <ol
+            tabIndex={0}
+            aria-label="Timeline"
+            className="scroller -mx-5 mt-10 flex snap-x scroll-px-5 overflow-x-auto px-5 pb-6 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+          >
+            {BIP54.milestones.map((m, i) => {
+              const last = i === BIP54.milestones.length - 1;
+              return (
+                <li
+                  key={m.year}
+                  className="w-[17.5rem] shrink-0 snap-start pr-8"
+                >
+                  <div className="relative mb-5 h-3">
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 top-[5px] h-0.5 bg-border-strong ${last ? "w-3" : "-right-8"}`}
+                    />
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 top-0 h-3 w-3 ${last ? "bg-accent" : "bg-fg-subtle"}`}
+                    />
+                  </div>
+                  <p className="text-[15px] text-accent-text">{m.year}</p>
+                  <p className="mt-1 text-lg font-semibold">{m.label}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">
+                    {m.detail}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section className="pt-24 sm:pt-32">
+          <h2 className="font-display text-4xl font-extrabold sm:text-5xl">
+            Go to the source
+          </h2>
+          <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
+            {BIP54.resources.map((r) => (
+              <li key={r.href} className="border-t border-border">
+                <a
+                  href={r.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block py-5"
+                >
+                  <span className="font-semibold group-hover:text-accent-text">
+                    {r.title}{" "}
+                    <span aria-hidden className="text-fg-subtle">
+                      ↗
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-[15px] text-fg-muted">
+                    {r.description}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </ChainProvider>
   );
 }

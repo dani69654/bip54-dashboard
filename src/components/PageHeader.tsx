@@ -18,7 +18,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   };
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6 text-sm text-fg-subtle">
+    <nav aria-label="Breadcrumb" className="mb-8 text-[15px] text-fg-subtle">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -58,14 +58,14 @@ export function PageHeader({
   lead: string;
 }) {
   return (
-    <section className="animate-fade-up mb-10 max-w-3xl">
-      <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent-text">
-        {eyebrow}
-      </p>
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-fg sm:text-5xl">
+    <section className="mb-12 max-w-4xl">
+      <p className="mb-3 text-fg-subtle">{eyebrow}</p>
+      <h1 className="text-balance font-display text-4xl font-extrabold leading-[1.06] sm:text-6xl">
         {title}
       </h1>
-      <p className="mt-5 text-lg leading-relaxed text-fg-muted">{lead}</p>
+      <p className="mt-6 max-w-[68ch] text-pretty text-lg leading-relaxed text-fg-muted sm:text-xl sm:leading-relaxed">
+        {lead}
+      </p>
     </section>
   );
 }

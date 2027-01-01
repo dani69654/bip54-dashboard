@@ -34,215 +34,135 @@ export function LivePoolReadiness({
     return () => controller.abort();
   }, []);
 
-  const totalCompatibleBlocks = readiness.pools.reduce(
-    (sum, pool) => sum + pool.compatibleBlocks,
-    0,
-  );
+  const total = readiness.pools.reduce((n, pool) => n + pool.compatibleBlocks, 0);
+  const most = Math.max(1, ...readiness.pools.map((p) => p.compatibleBlocks));
+  const share = readiness.weekSharePct;
 
   return (
-    <>
-      <section className="animate-fade-up-delay-1 mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label="Proposal status"
-          value={BIP54.status}
-          hint="In bitcoin/bips as Complete"
-        />
-        <Stat
-          label="Formal signaling"
-          value={BIP54.activation.signaling}
-          hint="No activation bit yet"
-          tone="warning"
-        />
-        <Stat
-          label="Recent blocks compatible"
-          value={`~${readiness.recentSharePct}%`}
-          hint={`Coinbase locktime · as of ${readiness.asOf}`}
-          tone="good"
-        />
-        <Stat
-          label="Author"
-          value={BIP54.author}
-          hint={`with ${BIP54.coAuthor}`}
-        />
-      </section>
-
-      <section className="animate-fade-up-delay-2 mb-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <div className="surface p-6 sm:p-7">
-          <div className="mb-5 flex items-start justify-between gap-4">
-            <div>
-              <h2 className="font-display text-xl font-semibold">
-                Readiness vs signaling
-              </h2>
-              <p className="mt-1 text-sm text-fg-muted">
-                Two different things — easy to confuse
-              </p>
-            </div>
-            <span className="rounded-full bg-warning/15 px-3 py-1 font-mono text-xs text-warning">
-              Pre-activation
-            </span>
-          </div>
-
-          <div className="mb-6 space-y-4">
-            <ProgressRow
-              label="Version-bit signaling (formal)"
-              value={0}
-              caption="Not started — activation method and bit still TBD"
-            />
-            <ProgressRow
-              label="BIP54-compatible coinbases"
-              value={readiness.recentSharePct}
-              caption={`~${readiness.recentSharePct}% of recent blocks set nLockTime = height − 1 (${readiness.sourceLabel}, ${readiness.asOf})`}
-              tone="good"
-            />
-          </div>
-
-          <dl className="mb-6 grid gap-3 text-sm sm:grid-cols-2">
-            <div className="surface-muted p-4">
-              <dt className="text-fg">Specification</dt>
-              <dd className="mt-1 text-fg-muted">
-                BIP54 is marked{" "}
-                <span className="text-fg">{BIP54.status}</span> in
-                bitcoin/bips — spec text and rationale are final.
-              </dd>
-            </div>
-            <div className="surface-muted p-4">
-              <dt className="text-fg">Implementation</dt>
-              <dd className="mt-1 text-fg-muted">
-                Bitcoin Core PR{" "}
-                <span className="font-mono text-xs">#35793</span> is under
-                review (validation rules without mainnet activation). The miner
-                side (<span className="font-mono text-xs">#35949</span>) was
-                merged in Sept 2026, and BIP54 runs on signet via Bitcoin
-                Inquisition.
-              </dd>
-            </div>
-          </dl>
-
-          <div className="surface-muted p-4 text-sm leading-relaxed text-fg-muted">
-            <p className="mb-2 font-medium text-fg">
-              Important distinction
-            </p>
-            <p>
-              Pools setting a BIP54-compatible coinbase are showing{" "}
-              <span className="text-fg">forward-compatibility</span> (they can
-              already produce valid blocks under the proposed rule). That is{" "}
-              <span className="text-fg">not</span> the same as voting for
-              activation with a version bit.{" "}
-              {BIP54.activation.note}
-            </p>
-            <p className="mt-2 text-fg-subtle">
-              Typical historical threshold once signaling starts:{" "}
-              {BIP54.activation.threshold}
-            </p>
-          </div>
-        </div>
-
-        <div className="surface p-6 sm:p-7">
-          <h2 className="font-display text-xl font-semibold">Timeline</h2>
-          <p className="mt-1 mb-6 text-sm text-fg-muted">
-            From early draft to pool adoption
+    <section className="pt-28 sm:pt-36">
+      <div className="grid items-center gap-x-20 gap-y-12 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className="text-balance font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">
+            <span className="text-success">{share} in 100</span> blocks were
+            BIP54-ready in the last week of data
+          </h2>
+          <p className="mt-6 max-w-[58ch] text-lg text-fg-muted">
+            Their miners set the coinbase nLockTime to the block height minus
+            one, the only BIP54 rule that asks miners to change what they
+            produce.
           </p>
-          <ol className="space-y-5">
-            {BIP54.milestones.map((m, i) => (
-              <li key={m.year} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <span
-                    className={`mt-1 h-2.5 w-2.5 rounded-full ${
-                      i === BIP54.milestones.length - 1
-                        ? "bg-accent animate-pulse-soft"
-                        : "bg-border-strong"
-                    }`}
-                  />
-                  {i < BIP54.milestones.length - 1 && (
-                    <span className="mt-1 w-px flex-1 bg-border" />
-                  )}
-                </div>
-                <div className="pb-1">
-                  <div className="font-mono text-xs text-accent-text">
-                    {m.year}
-                  </div>
-                  <div className="mt-0.5 font-medium text-fg">{m.label}</div>
-                  <p className="mt-1 text-sm text-fg-muted">{m.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="animate-fade-up-delay-3 mb-10">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-xl font-semibold">
-              Mining pools with BIP54-compatible coinbases
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm text-fg-muted">
-              First time each pool mined a coinbase with{" "}
-              <span className="font-mono text-accent-text">
-                nLockTime = height − 1
-              </span>
-              , and all-time compatible-block counts (
-              {totalCompatibleBlocks.toLocaleString()} in total). From{" "}
-              {readiness.sourceLabel} as of {readiness.asOf}.
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <StatusBadge status={status} asOf={readiness.asOf} />
+          <p className="mt-4 max-w-[58ch] text-lg text-fg-muted">
+            <strong className="font-semibold text-fg">
+              This is not a vote for activation.
+            </strong>{" "}
+            Formal signaling hasn&apos;t started and no version bit has been
+            assigned.
+          </p>
+          <p className="mt-6 text-[15px]">
+            <StatusText status={status} asOf={readiness.asOf} /> Source:{" "}
             <a
-              href={readiness.poolsHref}
+              href={readiness.chartHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-accent-text transition hover:underline"
+              className="link"
             >
-              Raw pool CSV ↗
+              {readiness.sourceLabel}
             </a>
-          </div>
+          </p>
         </div>
+        <div
+          role="img"
+          aria-label={`${share} of 100 squares lit: the 7-day average share of blocks with a BIP54-compatible coinbase`}
+          className="grid w-full max-w-[34rem] grid-cols-10 gap-1.5 sm:gap-2 lg:justify-self-end"
+        >
+          {Array.from({ length: 100 }, (_, i) => (
+            <span
+              key={i}
+              className={`aspect-square rounded-[3px] transition-colors duration-700 ${
+                i < share ? "bg-success" : "bg-bg-muted"
+              }`}
+              style={{ transitionDelay: `${i * 8}ms` }}
+            />
+          ))}
+        </div>
+      </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+      <dl className="mt-20 grid gap-x-12 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        <Fact
+          label="Specification"
+          value={BIP54.status}
+          detail="Text and rationale are final in bitcoin/bips."
+          tone="text-success"
+        />
+        <Fact
+          label="Bitcoin Core"
+          value="Under review"
+          detail="Validation rules are in PR #35793. The miner side (#35949) was merged in September 2026."
+          tone="text-warning"
+        />
+        <Fact
+          label="Signaling"
+          value={BIP54.activation.signaling}
+          detail={`Method: ${BIP54.activation.method.toLowerCase()}. Threshold: ${BIP54.activation.threshold}.`}
+          tone="text-warning"
+        />
+        <Fact
+          label="Authors"
+          value={BIP54.author}
+          detail={`With ${BIP54.coAuthor}, who wrote the 2019 draft.`}
+          tone="text-fg"
+        />
+      </dl>
+
+      <div className="pt-20">
+        <h3 className="font-display text-3xl font-bold sm:text-4xl">
+          Who is ready
+        </h3>
+        <p className="mt-3 max-w-[65ch] text-fg-muted">
+          {total.toLocaleString("en-US")} compatible blocks so far. Only
+          coinbases whose nLockTime is exactly the height minus one are counted.
+        </p>
+        <div className="scroller mt-7 overflow-x-auto">
+          <table className="w-full min-w-[44rem] border-collapse text-left">
             <caption className="sr-only">
-              Mining pools with BIP54-compatible coinbase locktimes, first block
-              and all-time count, as of {readiness.asOf}
+              Mining pools with BIP54-compatible coinbases as of {readiness.asOf}
             </caption>
             <thead>
-              <tr className="border-b border-border bg-bg-muted font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
-                <th scope="col" className="px-4 py-2.5 font-normal">
-                  Pool
+              <tr className="text-[15px] text-fg-subtle">
+                <th scope="col" className="w-44 py-2 pr-4 font-normal">Pool</th>
+                <th scope="col" className="py-2 pr-4 font-normal">
+                  Compatible blocks
                 </th>
-                <th scope="col" className="px-4 py-2.5 font-normal">
-                  First height
+                <th scope="col" className="w-52 py-2 pr-4 font-normal">
+                  First one
                 </th>
-                <th scope="col" className="px-4 py-2.5 font-normal">
-                  First date
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-normal">
-                  Blocks
-                </th>
-                <th scope="col" className="px-4 py-2.5 font-normal">
-                  Note
-                </th>
+                <th scope="col" className="w-72 py-2 font-normal">Note</th>
               </tr>
             </thead>
             <tbody>
               {readiness.pools.map((pool) => (
-                <tr
-                  key={pool.name}
-                  className="border-b border-border last:border-b-0"
-                >
-                  <th scope="row" className="px-4 py-3 font-medium text-fg">
+                <tr key={pool.name} className="border-t border-border">
+                  <th scope="row" className="py-3.5 pr-4 font-semibold">
                     {pool.name}
                   </th>
-                  <td className="px-4 py-3 font-mono text-xs text-fg-muted">
-                    {pool.firstHeight.toLocaleString()}
+                  <td className="py-3.5 pr-6">
+                    <span className="flex items-center gap-3">
+                      <span
+                        className="animate-bar-grow h-3.5 min-w-[3px] rounded-r-[3px] bg-success"
+                        style={{
+                          width: `calc((100% - 4.5rem) * ${pool.compatibleBlocks / most})`,
+                        }}
+                      />
+                      <span className="tabular-nums">
+                        {pool.compatibleBlocks.toLocaleString("en-US")}
+                      </span>
+                    </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-fg-muted">
+                  <td className="py-3.5 pr-4 text-[15px] tabular-nums text-fg-muted">
+                    {pool.firstHeight.toLocaleString("en-US")},{" "}
                     <time dateTime={pool.firstDate}>{pool.firstDate}</time>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-accent-text">
-                    {pool.compatibleBlocks.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-fg-subtle">
+                  <td className="py-3.5 text-[15px] leading-snug text-fg-muted">
                     {pool.note}
                   </td>
                 </tr>
@@ -250,107 +170,46 @@ export function LivePoolReadiness({
             </tbody>
           </table>
         </div>
-
-        <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
-          {readiness.recentShareNote} Live charts:{" "}
+        <p className="mt-5 max-w-[80ch] text-[15px] text-fg-subtle">
+          {readiness.recentShareNote}{" "}
           <a
-            href={readiness.sourceHref}
+            href={readiness.poolsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent-text hover:underline"
+            className="link"
           >
-            {readiness.sourceLabel}
+            Raw pool data (CSV)
           </a>
-          . Only coinbases whose nLockTime equals exactly{" "}
-          <span className="font-mono">height − 1</span> are counted — pools that
-          set the field to some other value for their own purposes do not appear
-          here.
         </p>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
 
-function StatusBadge({ status, asOf }: { status: Status; asOf: string }) {
-  if (status === "loading") {
-    return (
-      <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">
-        Updating…
-      </span>
-    );
-  }
-  if (status === "live") {
-    return (
-      <span className="font-mono text-[10px] uppercase tracking-wider text-success">
-        Live · {asOf}
-      </span>
-    );
-  }
-  return (
-    <span className="font-mono text-[10px] uppercase tracking-wider text-warning">
-      Snapshot · {asOf}
-    </span>
-  );
+function StatusText({ status, asOf }: { status: Status; asOf: string }) {
+  if (status === "live")
+    return <span className="text-success">Live data, {asOf}.</span>;
+  if (status === "fallback")
+    return <span className="text-warning">Saved snapshot from {asOf}.</span>;
+  return <span className="text-fg-subtle">Updating…</span>;
 }
 
-function Stat({
+function Fact({
   label,
   value,
-  hint,
-  tone = "default",
+  detail,
+  tone,
 }: {
   label: string;
   value: string;
-  hint: string;
-  tone?: "default" | "warning" | "good";
-}) {
-  return (
-    <div className="surface p-4 sm:p-5">
-      <div className="text-xs uppercase tracking-wider text-fg-subtle">
-        {label}
-      </div>
-      <div
-        className={`mt-2 font-display text-xl font-semibold ${
-          tone === "warning"
-            ? "text-warning"
-            : tone === "good"
-              ? "text-success"
-              : "text-fg"
-        }`}
-      >
-        {value}
-      </div>
-      <div className="mt-1 text-xs text-fg-muted">{hint}</div>
-    </div>
-  );
-}
-
-function ProgressRow({
-  label,
-  value,
-  caption,
-  tone = "default",
-}: {
-  label: string;
-  value: number;
-  caption: string;
-  tone?: "default" | "good";
+  detail: string;
+  tone: string;
 }) {
   return (
     <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-sm text-fg">{label}</span>
-        <span className="font-mono text-xs text-fg-subtle">{value}%</span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-border">
-        <div
-          className={`animate-bar-grow h-full rounded-full ${
-            tone === "good" ? "bg-success" : "bg-accent"
-          }`}
-          style={{ width: `${value}%` }}
-        />
-      </div>
-      <p className="mt-1.5 text-xs text-fg-subtle">{caption}</p>
+      <dt className="text-[15px] text-fg-subtle">{label}</dt>
+      <dd className={`mt-1 font-display text-2xl font-bold ${tone}`}>{value}</dd>
+      <dd className="mt-2 text-[15px] leading-relaxed text-fg-muted">{detail}</dd>
     </div>
   );
 }

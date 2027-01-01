@@ -23,8 +23,8 @@ export function OgFrame({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#0b0d10",
-        color: "#e8eaef",
+        background: "#0b0e13",
+        color: "#f3f0ea",
         padding: 72,
         fontFamily: "sans-serif",
       }}
@@ -39,7 +39,7 @@ export function OgFrame({
             height: 64,
             borderRadius: 16,
             background: "rgba(212, 163, 92, 0.16)",
-            color: "#f0c989",
+            color: "#ffbd6e",
             fontSize: 30,
             fontWeight: 700,
           }}
@@ -52,7 +52,7 @@ export function OgFrame({
             fontSize: 26,
             letterSpacing: 4,
             textTransform: "uppercase",
-            color: "#f0c989",
+            color: "#ffbd6e",
           }}
         >
           {eyebrow}
@@ -68,7 +68,7 @@ export function OgFrame({
             display: "flex",
             fontSize: 34,
             lineHeight: 1.35,
-            color: "#9aa3b2",
+            color: "#b3bac7",
             maxWidth: 900,
           }}
         >
@@ -87,10 +87,10 @@ export function OgFrame({
               padding: "20px 28px",
               borderRadius: 16,
               border: "1px solid rgba(232, 234, 239, 0.12)",
-              background: "#12151b",
+              background: "#131821",
             }}
           >
-            <div style={{ display: "flex", fontSize: 20, color: "#6b7382" }}>
+            <div style={{ display: "flex", fontSize: 20, color: "#8791a3" }}>
               {tile.label}
             </div>
             <div
@@ -98,7 +98,7 @@ export function OgFrame({
                 display: "flex",
                 fontSize: 34,
                 fontWeight: 700,
-                color: tile.color ?? "#e8eaef",
+                color: tile.color ?? "#f3f0ea",
               }}
             >
               {tile.value}

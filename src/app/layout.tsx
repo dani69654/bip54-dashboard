@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { IBM_Plex_Mono, Source_Sans_3, Space_Grotesk } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { BIP54 } from "@/lib/bip54";
 import Link from "next/link";
@@ -8,16 +8,10 @@ import { SITE, absoluteUrl } from "@/lib/site";
 import { TOPICS } from "@/lib/topics";
 import "./globals.css";
 
-const sourceSans = Source_Sans_3({
+const archivo = Archivo({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  axes: ["wdth"],
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -90,7 +84,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d10",
+  themeColor: "#0b0e13",
   colorScheme: "dark",
 };
 
@@ -127,7 +121,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sourceSans.variable} ${spaceGrotesk.variable} ${plexMono.variable} h-full`}
+      className={`${archivo.variable} ${plexMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col antialiased">
         <script
@@ -136,16 +130,15 @@ export default function RootLayout({
         />
         <Nav />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-border px-6 py-8 text-sm text-fg-subtle">
-          <nav
-            aria-label="Site"
-            className="mx-auto mb-6 grid max-w-6xl gap-6 sm:grid-cols-2"
-          >
-            <div>
-              <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-fg-subtle">
-                The four fixes
-              </p>
-              <ul className="grid gap-1.5">
+        <footer className="mt-24 border-t border-border text-[15px]">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+            <p className="max-w-sm text-fg-muted">
+              An educational site about BIP54, the Bitcoin Consensus Cleanup.
+              Not financial advice.
+            </p>
+            <nav aria-label="The four fixes">
+              <p className="mb-3 font-semibold">The four fixes</p>
+              <ul className="grid gap-2">
                 {TOPICS.map((t) => (
                   <li key={t.slug}>
                     <Link href={`/${t.slug}`} className="text-fg-muted hover:text-fg">
@@ -154,28 +147,16 @@ export default function RootLayout({
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
-              <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-fg-subtle">
-                BIP54
-              </p>
-              <ul className="grid gap-1.5">
+            </nav>
+            <nav aria-label="Site">
+              <p className="mb-3 font-semibold">BIP54</p>
+              <ul className="grid gap-2">
                 <li><Link href="/" className="text-fg-muted hover:text-fg">Dashboard</Link></li>
-                <li><Link href="/activation" className="text-fg-muted hover:text-fg">Activation status</Link></li>
                 <li><Link href="/simulator" className="text-fg-muted hover:text-fg">Simulator</Link></li>
+                <li><Link href="/activation" className="text-fg-muted hover:text-fg">Activation status</Link></li>
                 <li><Link href="/faq" className="text-fg-muted hover:text-fg">FAQ</Link></li>
               </ul>
-            </div>
-          </nav>
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              Educational dashboard for{" "}
-              <span className="text-fg-muted">BIP54 Consensus Cleanup</span>.
-              Not financial advice.
-            </p>
-            <p className="font-mono text-xs">
-              Soft fork · Security fixes · Learn by simulating
-            </p>
+            </nav>
           </div>
         </footer>
         {CF_BEACON_TOKEN ? (
